@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para voce👀</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at center, #1a1a2e, #0f0f1a);
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+    text-align: center;
+    color: white;
+}
+
+/* 🌙 Luna */
+.luna {
+    position: absolute;
+    top: 60px;
+    right: 80px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle at 30% 30%, #fff, #ddd);
+    border-radius: 50%;
+    box-shadow: 0 0 50px #ffffffaa;
+    animation: moverLuna 6s ease-in-out infinite alternate;
+}
+
+@keyframes moverLuna {
+    from { transform: translateY(0px); }
+    to { transform: translateY(15px); }
+}
+
+/* ⭐ Estrellas */
+.estrella {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: parpadeo 2s infinite alternate;
+}
+
+@keyframes parpadeo {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+/* 🌠 Estrella fugaz */
+@keyframes estrellaFugaz {
+    0% { transform: translateX(0) translateY(0) rotate(45deg); opacity: 1; }
+    100% { transform: translateX(500px) translateY(250px) rotate(45deg); opacity: 0; }
+}
+
+/* 💖 Corazones */
+.particula {
+    position: absolute;
+    font-size: 20px;
+    pointer-events: none;
+    animation: subir 2s linear forwards;
+}
+
+@keyframes subir {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-80px); opacity: 0; }
+}
+
+h1 {
+    font-size: 50px;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #ff4da6; }
+    to { text-shadow: 0 0 25px #ff99cc; }
+}
+
+.mensaje {
+    font-size: 26px;
+    min-height: 40px;
+    width: 80%;
+}
+
+button {
+    padding: 12px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    background: #ff4da6;
+    color: white;
+    cursor: pointer;
+    margin-top: 30px;
+}
+
+.carta {
+    display: none;
+    position: absolute;
+    background: white;
+    color: black;
+    padding: 20px;
+    width: 300px;
+    border-radius: 10px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    transition: 0.5s;
+}
+
+.carta.mostrar {
+    display: block;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.fuego {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: white;
+    border-radius: 50%;
+    animation: explotar 1s linear forwards;
+}
+
+@keyframes explotar {
+    0% { opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="luna"></div>
+
+<h1>Para você 💖</h1>
+<div class="mensaje" id="texto"></div>
+<button onclick="iniciar()">Comenzar ✨</button>
+
+<div class="carta" id="carta">
+    Gracias por darte el tiempo de contestar
+    por mas ocupada que estes xd 🥺
+</div>
+
+<!-- 🎵 AUDIO -->
+<audio id="musica" loop preload="auto">
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* ⭐ Estrellas */
+for(let i = 0; i < 200; i++){
+    let estrella = document.createElement("div");
+    estrella.classList.add("estrella");
+    estrella.style.left = Math.random() * 100 + "vw";
+    estrella.style.top = Math.random() * 100 + "vh";
+    estrella.style.width = estrella.style.height = (Math.random() * 3 + 1) + "px";
+    estrella.style.animationDuration = (Math.random() * 3 + 1) + "s";
+    document.body.appendChild(estrella);
+}
+
+/* 💖 Corazones */
+document.addEventListener("click", function(e){
+    let particula = document.createElement("div");
+    particula.classList.add("particula");
+    particula.innerHTML = "💖";
+    particula.style.left = e.clientX + "px";
+    particula.style.top = e.clientY + "px";
+    document.body.appendChild(particula);
+    setTimeout(() => particula.remove(), 2000);
+});
+
+/* 📝 Mensajes */
+let mensajes = [
+    "Bom dia, minha amiga! ☀️",
+    "Hay algo que quiero decirte...",
+    "Cada esfuerzo que haces es admirable, a pesar de las dificultades sigues para adelante con una sonrisa",
+    "Igual no es mucho pero quiero que sepas que realmente te aprecio y valoro por lo que eres y serás...",
+    "Eres una persona muy especial y auque a veces no lo demuestre, siempre estoy aquí para ti, en lo que necesites .",
+    "Por otra fecha te invito a comer jejeje, ya te compro lo que te prometí jijiji"
+];
+
+let i = 0;
+let j = 0;
+let textoActual = "";
+
+function iniciar() {
+    let musica = document.getElementById("musica");
+
+    musica.volume = 0.8;
+
+    musica.play().catch(() => {
+        alert("Haz clic nuevamente para activar el sonido 🎵");
+    });
+
+    document.querySelector("button").style.display = "none";
+    escribirMensaje();
+}
+
+function escribirMensaje() {
+    if (i < mensajes.length) {
+        textoActual = mensajes[i];
+        j = 0;
+        document.getElementById("texto").innerHTML = "";
+        escribirLetra();
+    } else {
+        finalizar();
+    }
+}
+
+function escribirLetra() {
+    if (j < textoActual.length) {
+        document.getElementById("texto").innerHTML += textoActual.charAt(j);
+        j++;
+        setTimeout(escribirLetra, 50);
+    } else {
+        i++;
+        setTimeout(escribirMensaje, 2000);
+    }
+}
+
+function finalizar(){
+    document.getElementById("carta").classList.add("mostrar");
+    lanzarFuegos();
+}
+
+function lanzarFuegos(){
+    for(let i=0;i<50;i++){
+        let fuego=document.createElement("div");
+        fuego.classList.add("fuego");
+        fuego.style.left=50+"vw";
+        fuego.style.top=50+"vh";
+        fuego.style.setProperty('--x',(Math.random()*200-100)+"px");
+        fuego.style.setProperty('--y',(Math.random()*200-100)+"px");
+        document.body.appendChild(fuego);
+        setTimeout(()=>fuego.remove(),1000);
+    }
+}
+</script>
+
+</body>
+</html>
